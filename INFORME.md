@@ -211,6 +211,29 @@ Ahora `mes=13` devuelve 400 con mensaje claro.
 
 ---
 
+### Hallazgo 3 — Tipos `any` violando el estandar
+
+**Archivo y linea:**
+- backend/src/auth/jwt.guard.ts:27
+- frontend/src/services/api.ts:21
+
+**Descripcion:**
+Dos sitios usan `as any` / `: any`. El README los prohibe
+explicitamente en la seccion "Estandar de codigo". Saltarse esos
+checks es perder visibilidad sobre la forma real de los datos.
+
+**Correccion:**
+- Backend: definido `JwtPayload` con la forma real del token y un
+  `AuthenticatedRequest` que extiende `Request` con un campo `user`
+  tipado. El guard tipa lo que mete en la request y los consumidores
+  la pueden leer sin volver a castear. Tambien tipado `verifyAsync<JwtPayload>`.
+- Frontend: definido `LoginResponse { access_token: string }` y
+  cambiado el cast.
+
+**Commit:** chore(types): HALL-3 - eliminar `any` en jwt.guard y api
+
+---
+
 ## Reflexion final
 
 **Que cambiarias si tuvieras mas tiempo:**

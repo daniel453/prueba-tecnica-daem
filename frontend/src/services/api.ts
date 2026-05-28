@@ -2,13 +2,15 @@ import type { Empresa, ResumenFinanciero } from '../types';
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
 
+interface LoginResponse {
+  access_token: string;
+}
+
 // Recupera el token del localStorage
 function getToken(): string {
   return localStorage.getItem('token') ?? '';
 }
 
-// BUG-08: La funcion usa `as any` para tipar el response
-// El candidato debe definir un tipo propio para el response de login
 export async function login(email: string, password: string): Promise<string> {
   const res = await fetch(`${BASE_URL}/auth/login`, {
     method: 'POST',
@@ -18,7 +20,7 @@ export async function login(email: string, password: string): Promise<string> {
 
   if (!res.ok) throw new Error('Login fallido');
 
-  const data: any = await res.json(); // BUG-08: usar tipo propio { access_token: string }
+  const data: LoginResponse = await res.json();
   localStorage.setItem('token', data.access_token);
   return data.access_token;
 }

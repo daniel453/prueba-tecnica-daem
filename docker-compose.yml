@@ -24,6 +24,9 @@ services:
     environment:
       DATABASE_URL: postgresql://daem_user:daem_pass@db:5432/daem_prueba
       JWT_SECRET: supersecret_dev_only
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
     depends_on:
       db:
         condition: service_healthy
@@ -35,6 +38,9 @@ services:
       - "5173:5173"
     environment:
       VITE_API_URL: http://localhost:3001
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
     depends_on:
       - backend
 

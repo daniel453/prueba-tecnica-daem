@@ -7,19 +7,24 @@
 
 ## REP-01
 
-**Archivo y linea:** <!-- ej: backend/src/auth/jwt.guard.ts:25 -->
+**Archivo y linea:** backend/src/auth/jwt.guard.ts:18-21
 
 **Descripcion del problema:**
-<!-- Que ocurre exactamente y por que es un problema -->
+Si el usuario llama a un endpoint sin enviar el token, el mensaje de error
+incluye la ruta a la que estaba intentando entrar y la IP desde la que
+llamo. Es informacion interna que no tiene por que ver el cliente.
 
 **Impacto:**
-<!-- Seguridad / rendimiento / experiencia de usuario / otro -->
+Es una fuga de informacion. No tira el sistema, pero le da pistas a
+cualquiera que este probando la API: que rutas existen, que IPs maneja el
+servidor por dentro... cosas que ayudan si alguien quiere atacar despues.
 
 **Correccion aplicada:**
-<!-- Que cambiaste y por que -->
+Cambiado el mensaje por uno generico: "Token no proporcionado". Sin path
+ni IP. Si en algun momento se quiere registrar quien intenta entrar sin
+token, eso va a los logs del servidor, no a la respuesta del cliente.
 
-**Commit:**
-<!-- Hash o nombre del commit con la correccion -->
+**Commit:** fix(auth): REP-01 - no exponer path/IP en error de token ausente
 
 ---
 

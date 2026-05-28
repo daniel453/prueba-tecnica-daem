@@ -12,13 +12,8 @@ export class JwtGuard implements CanActivate {
     const request = context.switchToHttp().getRequest<Request>();
     const authHeader = request.headers['authorization'];
 
-    // BUG-02: Si no viene el header, lanza el error pero con el mensaje interno
-    // expuesto directamente al cliente. Deberia ser un mensaje generico.
     if (!authHeader) {
-      throw new UnauthorizedException(
-        `Token no encontrado en header Authorization. Path: ${request.path} | IP: ${request.ip}`
-        // BUG-02: expone path e IP interna al cliente — viola OWASP A09
-      );
+      throw new UnauthorizedException('Token no proporcionado');
     }
 
     const token = authHeader.replace('Bearer ', '');

@@ -72,14 +72,25 @@ Invertidas las dos ramas: <5 min -> ok, <30 -> warning, resto -> stale.
 ## REP-04
 
 **Archivo y linea:**
+- frontend/src/services/api.ts:33-35
+- frontend/src/components/EmpresaSelector.tsx:36 y zona del render
 
 **Descripcion del problema:**
+Si la peticion a /empresas falla (401, 500, red caida), la pantalla
+quedaba vacia. Dos cosas mal: api.ts devolvia array vacio en vez de
+lanzar el error, y el componente guardaba el error en estado pero
+nunca lo renderizaba.
 
 **Impacto:**
+UX. El usuario no distingue entre "no hay empresas" y "fallo algo".
+No puede reintentar porque no sabe que ocurrio.
 
 **Correccion aplicada:**
+- api.ts: ahora lanza Error con el status cuando la respuesta no es ok.
+- EmpresaSelector: añadido bloque que muestra el mensaje en rojo cuando
+  hay error.
 
-**Commit:**
+**Commit:** fix(frontend): REP-04 - mostrar error al fallar carga de empresas
 
 ---
 

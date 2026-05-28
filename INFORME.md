@@ -51,15 +51,21 @@ o malformado.
 
 ## REP-03
 
-**Archivo y linea:**
+**Archivo y linea:** frontend/src/components/EmpresaSelector.tsx:9-14
 
 **Descripcion del problema:**
+La funcion `getFreshness` calcula los minutos desde la ultima sync, pero
+los extremos estan invertidos: marca como "ok" las empresas con datos
+viejos (>30 min) y como "stale" las recientes (<5 min).
 
 **Impacto:**
+UX y confianza en los datos. El usuario ve verde donde deberia haber rojo
+y toma decisiones con datos que cree frescos.
 
 **Correccion aplicada:**
+Invertidas las dos ramas: <5 min -> ok, <30 -> warning, resto -> stale.
 
-**Commit:**
+**Commit:** fix(frontend): REP-03 - corregir logica de frescura invertida
 
 ---
 

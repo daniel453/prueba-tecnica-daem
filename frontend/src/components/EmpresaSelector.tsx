@@ -3,14 +3,11 @@ import type { Empresa, FreshnessStatus } from '../types';
 import { fetchEmpresas } from '../services/api';
 
 // Calcula el estado de frescura basado en ultima_sync
-// BUG-10: El calculo es incorrecto — usa minutos pero la comparacion esta invertida.
-// ok deberia ser < 5 min, warning entre 5 y 30, stale > 30.
-// Actualmente ok es > 30 min (invertido).
 function getFreshness(ultima_sync: string): FreshnessStatus {
   const diff = (Date.now() - new Date(ultima_sync).getTime()) / 1000 / 60;
-  if (diff > 30) return 'ok';       // BUG-10: deberia ser 'stale'
-  if (diff > 5) return 'warning';
-  return 'stale';                   // BUG-10: deberia ser 'ok'
+  if (diff < 5) return 'ok';
+  if (diff < 30) return 'warning';
+  return 'stale';
 }
 
 const freshnessColor: Record<FreshnessStatus, string> = {

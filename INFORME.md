@@ -338,6 +338,41 @@ docker compose up
 
 **Que cambiarias si tuvieras mas tiempo:**
 
+- Tests. No hay ninguno y un guard de autenticacion, una query
+  parametrizada y una validacion de rango son justo lo que tendria
+  que estar cubierto.
+- El chart mensual hace 12 llamadas en paralelo al endpoint de
+  resumen. Funciona, pero la solucion correcta es un endpoint que
+  devuelva todo el ejercicio en una sola query agregando por mes.
+  No lo hice por no tocar la superficie publica de la API en esta
+  entrega, pero queda como deuda obvia.
+- Sacar el state de carga de EmpresaDetalle a un hook propio
+  (`useResumen`) para dejar el componente solo presentacional.
+- Reactivar el LoggerMiddleware con sanitizacion de campos
+  sensibles. Hoy esta apagado por miedo, lo cual no es solucion.
+
 **Que regla del estandar de codigo fue mas dificil de cumplir y por que:**
 
+"Cero filtros en memoria que deberian hacerse en la query SQL".
+En REP-05 era directo. Pero el chart termino haciendo 12 fetches
+separados — no es un filtro en memoria tecnicamente, pero rompe el
+mismo principio: la BD podria devolver todo agregado en una sola
+query y en su lugar el cliente orquesta 12 llamadas. Para
+cumplirlo del todo habria que anadir un endpoint nuevo, y eso se me
+salia del scope de la entrega. Queda apuntado.
+
 **Alguna decision tecnica que tomaste y quieras explicar:**
+
+El boton "Buscar" con patron pending + commit.
+
+La primera version cacheaba los 12 meses y al cambiar el selector
+de mes solo refiltraba en memoria. Eficiente, sin llamadas extra.
+Pero en pruebas no daba sensacion de "estaba buscando" porque no
+habia feedback visible. Cambie a: cada Buscar hace una llamada real
+al backend para la tupla seleccionada, y el chart tiene su propio
+fetch separado (solo se dispara cuando cambia el ejercicio).
+
+Era una decision entre eficiencia y feedback. Para una herramienta
+donde el usuario espera "click = consulta", el feedback gana. La
+eficiencia se recupera el dia que exista el endpoint agregado del
+punto anterior.

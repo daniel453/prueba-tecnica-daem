@@ -119,15 +119,25 @@ Ahora la BD ya devuelve solo lo que se va a usar.
 
 ## REP-06
 
-**Archivo y linea:**
+**Archivo y linea:** backend/src/empresas/empresas.controller.ts:26-39
 
 **Descripcion del problema:**
+Cuando la consulta a /empresas falla, el catch devuelve el stack trace
+del error dentro del body de la respuesta (campo `detail`). Eso expone
+rutas internas, nombres de archivos del backend y versiones de
+dependencias al cliente.
 
 **Impacto:**
+Seguridad. Cualquiera que provoque un 500 ve trozos del codigo del
+servidor. Util para alguien preparando un ataque mas dirigido.
 
 **Correccion aplicada:**
+Quitado el campo `detail` de la respuesta. El error real se sigue
+registrando en los logs del servidor con `console.error` para que el
+equipo pueda diagnosticarlo, pero el cliente solo recibe el mensaje
+generico.
 
-**Commit:**
+**Commit:** fix(backend): REP-06 - no exponer stack trace en respuesta de error
 
 ---
 

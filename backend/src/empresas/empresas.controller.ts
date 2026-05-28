@@ -23,17 +23,12 @@ export class EmpresasController {
 
   @Get()
   async findAll() {
-    // BUG-06: El catch captura el error pero expone el stack trace completo
-    // al cliente en produccion. El usuario ve rutas internas, versiones, etc.
     try {
       return await this.empresasService.findAll();
     } catch (error: unknown) {
+      console.error('[empresas.findAll] error:', error);
       throw new HttpException(
-        {
-          message: 'Error al obtener empresas',
-          // BUG-06: nunca exponer el error interno al cliente
-          detail: error instanceof Error ? error.stack : String(error),
-        },
+        'Error al obtener empresas',
         HttpStatus.INTERNAL_SERVER_ERROR,
       );
     }

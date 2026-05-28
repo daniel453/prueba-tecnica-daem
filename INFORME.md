@@ -253,23 +253,7 @@ mismo origen.
 
 ---
 
-### Observacion 1 — CORS abierto a todos los origenes
-
-**Archivo y linea:** backend/src/main.ts:7
-
-**Descripcion:**
-`app.enableCors()` sin argumentos deja la API abierta a cualquier
-origen. En desarrollo es comodo, en produccion deberia tener una
-allowlist de dominios.
-
-**Por que no lo toco:**
-Cambiar la politica de CORS afecta a la integracion con clientes
-reales y suele decidirse a nivel de producto/infra, no de codigo.
-Lo dejo documentado para el equipo.
-
----
-
-### Observacion 2 — Cast inseguro en reportes.service.ts
+### Observacion 1 — Cast inseguro en reportes.service.ts
 
 **Archivo y linea:** backend/src/reportes/reportes.service.ts:51-53
 
@@ -286,7 +270,7 @@ algun momento se reactiva, hay que volver aqui antes.
 
 ---
 
-### Observacion 3 — LoggerMiddleware desactivado
+### Observacion 2 — LoggerMiddleware desactivado
 
 **Archivo y linea:** backend/src/common/logger.middleware.ts
 

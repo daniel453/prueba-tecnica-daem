@@ -1,4 +1,4 @@
-# INFORME.md — [Tu nombre]
+# INFORME.md — Daniel Alejandro Rodriguez Arciniegas
 
 > Completa este documento para cada bug encontrado.
 > Una explicacion honesta y razonada vale mas que una correccion sin justificacion.

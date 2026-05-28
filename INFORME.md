@@ -168,13 +168,26 @@ Eliminado `password` del payload. El token sigue llevando `sub`,
 
 <!-- Si encontraste bugs adicionales no listados en los reportes, documentalos aqui -->
 
-### Hallazgo 1
+### Hallazgo 1 — SQL Injection en getResumen
 
-**Archivo y linea:**
+**Archivo y linea:** backend/src/empresas/empresas.service.ts:41-53
 
 **Descripcion:**
+La query del resumen interpola `empresaId`, `ejercicio` y `mes`
+directamente en el string SQL en vez de usar parametros. El estandar
+del README lo prohibe expresamente.
+
+Hoy no es explotable en vivo porque hay un check parametrizado mas
+arriba que verifica que la empresa exista (linea 30-33), y porque la
+columna id es varchar(10) y no cabe un payload entero. Pero esas dos
+protecciones son accidentales — si en una refactor desaparece el
+check de arriba, queda una inyeccion directa.
 
 **Correccion:**
+Pasada la query a parametros $1, $2, $3 con el array
+[empresaId, ejercicio, mes]. Misma logica, sin riesgo de inyeccion.
+
+**Commit:** fix(backend): HALL-1 - parametrizar query de resumen para evitar SQL Injection
 
 ---
 

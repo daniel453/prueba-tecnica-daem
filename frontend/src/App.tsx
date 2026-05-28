@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { EmpresaSelector } from './components/EmpresaSelector';
+import { EmpresaDetalle } from './components/EmpresaDetalle';
 import { login } from './services/api';
 import type { Empresa } from './types';
 
@@ -33,19 +34,10 @@ export default function App() {
           <EmpresaSelector onSelect={setSelected} />
         </>
       ) : (
-        <div className="rounded-lg border bg-white p-6 shadow-sm">
-          <button
-            className="mb-4 text-sm text-blue-600 hover:underline"
-            onClick={() => setSelected(null)}
-          >
-            ← Volver
-          </button>
-          <h2 className="text-xl font-semibold text-gray-900">{selected.nombre}</h2>
-          <p className="text-sm text-gray-500">{selected.nif} · {selected.programa}</p>
-          <p className="mt-4 text-sm text-gray-600">
-            (Detalle de la empresa: pendiente de conectar al endpoint de resumen.)
-          </p>
-        </div>
+        <EmpresaDetalle
+          empresa={selected}
+          onBack={() => setSelected(null)}
+        />
       )}
     </div>
   );

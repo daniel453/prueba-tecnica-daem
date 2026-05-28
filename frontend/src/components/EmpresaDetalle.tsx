@@ -18,6 +18,8 @@ export function EmpresaDetalle({ empresa, onBack }: EmpresaDetalleProps) {
   const ahora = new Date();
   const [ejercicio, setEjercicio] = useState(ahora.getFullYear());
   const [mes, setMes] = useState(ahora.getMonth() + 1);
+  const [ejercicioInput, setEjercicioInput] = useState(ejercicio);
+  const [mesInput, setMesInput] = useState(mes);
   const [mensual, setMensual] = useState<ResumenFinanciero[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -47,6 +49,13 @@ export function EmpresaDetalle({ empresa, onBack }: EmpresaDetalleProps) {
     return () => { cancelled = true; };
   }, [empresa.id, ejercicio]);
 
+  const hayCambiosPendientes = ejercicioInput !== ejercicio || mesInput !== mes;
+
+  function handleBuscar() {
+    setEjercicio(ejercicioInput);
+    setMes(mesInput);
+  }
+
   const resumenSeleccionado = useMemo(
     () => mensual.find(r => r.mes === mes) ?? null,
     [mensual, mes],
@@ -75,7 +84,10 @@ export function EmpresaDetalle({ empresa, onBack }: EmpresaDetalleProps) {
           <p className="text-sm text-gray-500">{empresa.nif} · {empresa.programa}</p>
         </div>
 
-        <div className="flex gap-2">
+        <form
+          className="flex items-end gap-2"
+          onSubmit={e => { e.preventDefault(); handleBuscar(); }}
+        >
           <label className="block">
             <span className="mb-1 block text-xs uppercase tracking-wide text-gray-500">
               Ejercicio
@@ -84,8 +96,8 @@ export function EmpresaDetalle({ empresa, onBack }: EmpresaDetalleProps) {
               type="number"
               min={2000}
               max={2100}
-              value={ejercicio}
-              onChange={e => setEjercicio(parseInt(e.target.value, 10) || ejercicio)}
+              value={ejercicioInput}
+              onChange={e => setEjercicioInput(parseInt(e.target.value, 10) || ejercicioInput)}
               className="w-24 rounded border px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </label>
@@ -94,8 +106,8 @@ export function EmpresaDetalle({ empresa, onBack }: EmpresaDetalleProps) {
               Mes
             </span>
             <select
-              value={mes}
-              onChange={e => setMes(parseInt(e.target.value, 10))}
+              value={mesInput}
+              onChange={e => setMesInput(parseInt(e.target.value, 10))}
               className="rounded border px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               {MESES_LABEL.map((label, i) => (
@@ -103,7 +115,14 @@ export function EmpresaDetalle({ empresa, onBack }: EmpresaDetalleProps) {
               ))}
             </select>
           </label>
-        </div>
+          <button
+            type="submit"
+            disabled={!hayCambiosPendientes || loading}
+            className="rounded bg-blue-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Buscar
+          </button>
+        </form>
       </div>
 
       {error && (

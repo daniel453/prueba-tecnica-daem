@@ -96,15 +96,24 @@ No puede reintentar porque no sabe que ocurrio.
 
 ## REP-05
 
-**Archivo y linea:**
+**Archivo y linea:** backend/src/empresas/empresas.service.ts:12-22
 
 **Descripcion del problema:**
+`findAll` hace `SELECT ... FROM empresas` sin WHERE y luego filtra las
+activas en JS con `.filter()`. Trae toda la tabla aunque la mitad este
+inactiva, y solo despues descarta filas en memoria.
 
 **Impacto:**
+Rendimiento. La query crece con el total de filas, no con las activas.
+En produccion con 10K empresas se transfieren todas para descartar
+una parte en JS. Tambien gasta memoria en el backend con filas que no
+van en la respuesta.
 
 **Correccion aplicada:**
+Añadido `WHERE activa = true` a la query y eliminado el filter en JS.
+Ahora la BD ya devuelve solo lo que se va a usar.
 
-**Commit:**
+**Commit:** fix(backend): REP-05 - filtrar empresas activas en SQL en vez de en memoria
 
 ---
 

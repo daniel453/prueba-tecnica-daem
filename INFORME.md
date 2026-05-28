@@ -191,6 +191,26 @@ Pasada la query a parametros $1, $2, $3 con el array
 
 ---
 
+### Hallazgo 2 — Falta validacion de rango en mes/ejercicio
+
+**Archivo y linea:** backend/src/empresas/empresas.controller.ts:9-17 y 42-57
+
+**Descripcion:**
+El DTO solo verifica que sean numericos, no que esten en rango.
+`mes=0`, `mes=13` o `ejercicio=9999` pasan tranquilamente y la API
+devuelve 200 con totales a cero, como si no hubiera datos. El cliente
+no distingue entre "no hay apuntes ese mes" y "el mes ni existe".
+
+**Correccion:**
+Migrado el DTO a usar class-validator con `@IsInt`, `@Min`, `@Max` y
+`@Type(() => Number)` para que el ValidationPipe global transforme y
+valide en una sola pasada. Eliminado el parseInt manual del controller.
+Ahora `mes=13` devuelve 400 con mensaje claro.
+
+**Commit:** fix(backend): HALL-2 - validar rango de mes y ejercicio con class-validator
+
+---
+
 ## Reflexion final
 
 **Que cambiarias si tuvieras mas tiempo:**

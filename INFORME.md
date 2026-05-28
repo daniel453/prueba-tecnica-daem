@@ -234,6 +234,122 @@ checks es perder visibilidad sobre la forma real de los datos.
 
 ---
 
+### Hallazgo 4 — Off-by-one en nombreMes
+
+**Archivo y linea:** frontend/src/lib/formatters.ts:30-36
+
+**Descripcion:**
+La funcion `nombreMes` indexa `MESES[mes]` cuando recibe meses 1-12,
+pero el array empieza en 0. Resultado: `nombreMes(1)` devuelve
+"Febrero", no "Enero". Hay un offset de 1 en todos los meses.
+
+**Correccion:**
+Cambiado a `MESES[mes - 1]`. De paso, refactorizado `EmpresaDetalle`
+para usar `nombreMes` en lugar de duplicar el array de meses como
+constante local. Asi el dropdown y la cabecera "Mostrando:" tiran del
+mismo origen.
+
+**Commit:** fix(frontend): HALL-4 - corregir off-by-one en nombreMes y reusar en EmpresaDetalle
+
+---
+
+### Observacion 1 — CORS abierto a todos los origenes
+
+**Archivo y linea:** backend/src/main.ts:7
+
+**Descripcion:**
+`app.enableCors()` sin argumentos deja la API abierta a cualquier
+origen. En desarrollo es comodo, en produccion deberia tener una
+allowlist de dominios.
+
+**Por que no lo toco:**
+Cambiar la politica de CORS afecta a la integracion con clientes
+reales y suele decidirse a nivel de producto/infra, no de codigo.
+Lo dejo documentado para el equipo.
+
+---
+
+### Observacion 2 — Cast inseguro en reportes.service.ts
+
+**Archivo y linea:** backend/src/reportes/reportes.service.ts:51-53
+
+**Descripcion:**
+`formatearImporte` recibe `number | string` y hace
+`(importe as number).toFixed(2)`. Si llega un string, peta en
+runtime. Encima el cast oculta el problema en compilacion.
+
+**Por que no lo toco:**
+El archivo entero esta marcado como deprecated y desconectado del
+sistema (`reportes.module` no existe, el unico metodo expuesto
+lanza `Not implemented`). Tocarlo es trabajar codigo muerto. Si en
+algun momento se reactiva, hay que volver aqui antes.
+
+---
+
+### Observacion 3 — LoggerMiddleware desactivado
+
+**Archivo y linea:** backend/src/common/logger.middleware.ts
+
+**Descripcion:**
+Hay un middleware de logging escrito pero no registrado en
+AppModule. El propio archivo explica por que: si se loggea el body
+de los requests pueden quedar passwords y tokens en los logs.
+
+**Por que no lo toco:**
+Activarlo sin filtrar campos sensibles seria un regreso al problema
+original. Refactorizarlo para sanitizar el body es una tarea propia
+que requiere acordar la lista de campos sensibles. Fuera de scope
+de esta entrega.
+
+---
+
+## Setup necesario para que docker arranque el proyecto
+
+El repo tal y como llego no levantaba con `docker compose up`. Lo que
+hice antes de tocar los REP-XX:
+
+1. **Faltaban los `package-lock.json`** en `backend/` y `frontend/`.
+   El Dockerfile usa `npm ci`, que exige lockfile. Generados con
+   `npm install --package-lock-only` en cada carpeta.
+
+2. **Faltaba `@types/express` en backend.** Sin el, `jwt.guard.ts`
+   no compilaba (import { Request } from 'express'). Anadido a
+   devDependencies.
+
+3. **El frontend no tenia scaffolding de Vite/React.** Solo habia
+   componentes sueltos en `src/`, sin `index.html`, sin `main.tsx`,
+   sin `App.tsx`, sin `vite.config.ts`, sin tsconfig. Creados
+   con la configuracion minima para que Vite arranque y monte React
+   18 con Tailwind.
+
+4. **`docker-compose.yml` traia el atributo obsoleto `version: '3.9'`.**
+   Eliminado (compose lo ignora y avisa).
+
+5. **El puerto 3000 estaba ocupado en mi maquina** por otro contenedor.
+   Cambie el mapeo del backend a `3001:3000` y ajuste `VITE_API_URL`
+   en consecuencia. Si en otra maquina el 3000 esta libre, basta
+   con volver al mapeo original.
+
+6. **Hot-reload no funcionaba** porque el codigo se copiaba dentro
+   de la imagen en build pero no se montaba en runtime. Anadidos
+   volumes en `docker-compose.yml` (`./backend:/app` + anonymous
+   `/app/node_modules`, igual para frontend) y el flag `--poll` en
+   `ts-node-dev` para que detecte cambios en Docker on Windows.
+
+Para arrancar:
+
+```bash
+docker compose up --build   # primera vez, baja imagenes y construye
+# luego basta con:
+docker compose up
+```
+
+- Frontend: http://localhost:5173
+- Backend:  http://localhost:3001
+- Credenciales: admin@daem.es / test1234
+
+---
+
 ## Reflexion final
 
 **Que cambiarias si tuvieras mas tiempo:**

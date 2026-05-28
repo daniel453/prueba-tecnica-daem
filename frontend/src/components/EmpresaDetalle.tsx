@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Empresa, ResumenFinanciero } from '../types';
 import { fetchResumen } from '../services/api';
-import { formatImporte } from '../lib/formatters';
+import { formatImporte, nombreMes } from '../lib/formatters';
 import { ResumenChart } from './ResumenChart';
 
 interface DatoGrafico {
@@ -14,11 +14,6 @@ interface EmpresaDetalleProps {
   empresa: Empresa;
   onBack: () => void;
 }
-
-const MESES_LABEL = [
-  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
-];
 
 export function EmpresaDetalle({ empresa, onBack }: EmpresaDetalleProps) {
   const ahora = new Date();
@@ -113,8 +108,8 @@ export function EmpresaDetalle({ empresa, onBack }: EmpresaDetalleProps) {
               onChange={e => setMesInput(parseInt(e.target.value, 10))}
               className="rounded border px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
-              {MESES_LABEL.map((label, i) => (
-                <option key={i + 1} value={i + 1}>{label}</option>
+              {Array.from({ length: 12 }, (_, i) => i + 1).map(m => (
+                <option key={m} value={m}>{nombreMes(m)}</option>
               ))}
             </select>
           </label>
@@ -130,7 +125,7 @@ export function EmpresaDetalle({ empresa, onBack }: EmpresaDetalleProps) {
 
       <div className="rounded bg-gray-50 px-3 py-2 text-sm text-gray-600">
         Mostrando: <span className="font-medium text-gray-900">
-          {MESES_LABEL[mes - 1]} de {ejercicio}
+          {nombreMes(mes)} de {ejercicio}
         </span>
       </div>
 

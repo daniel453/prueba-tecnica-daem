@@ -15,8 +15,12 @@ docker compose up --build
 ```
 
 - Frontend: http://localhost:5173
-- Backend:  http://localhost:3000
+- Backend:  http://localhost:3001
 - Credenciales de login: admin@daem.es / test1234
+
+> Nota: el backend se publica en el puerto 3001 del host (mapeado al
+> 3000 interno) porque el 3000 estaba ocupado en mi maquina por otro
+> contenedor. Ver "Setup necesario" en INFORME.md.
 
 ---
 

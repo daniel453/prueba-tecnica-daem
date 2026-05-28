@@ -30,15 +30,22 @@ token, eso va a los logs del servidor, no a la respuesta del cliente.
 
 ## REP-02
 
-**Archivo y linea:**
+**Archivo y linea:** backend/src/auth/jwt.guard.ts:29-34
 
 **Descripcion del problema:**
+El guard tiene un `catch` que ignora el error y devuelve `true`. O sea que
+si el token esta caducado, mal firmado o es texto cualquiera, pasa igual.
+La autenticacion no esta protegiendo nada.
 
 **Impacto:**
+Critico. Bypass de login: con cualquier token se accede a los datos.
 
 **Correccion aplicada:**
+El catch ahora lanza `UnauthorizedException('Token invalido')`. Cubre los
+tres motivos por los que verifyAsync puede fallar: expirado, firma mala
+o malformado.
 
-**Commit:**
+**Commit:** fix(auth): REP-02 - rechazar tokens invalidos en JwtGuard
 
 ---
 

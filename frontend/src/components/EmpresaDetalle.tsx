@@ -1,8 +1,14 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Empresa, ResumenFinanciero } from '../types';
 import { fetchResumen } from '../services/api';
 import { formatImporte } from '../lib/formatters';
 import { ResumenChart } from './ResumenChart';
+
+interface DatoGrafico {
+  mes: number;
+  ingresos: number;
+  gastos: number;
+}
 
 interface EmpresaDetalleProps {
   empresa: Empresa;
@@ -20,32 +26,43 @@ export function EmpresaDetalle({ empresa, onBack }: EmpresaDetalleProps) {
   const [mes, setMes] = useState(ahora.getMonth() + 1);
   const [ejercicioInput, setEjercicioInput] = useState(ejercicio);
   const [mesInput, setMesInput] = useState(mes);
-  const [mensual, setMensual] = useState<ResumenFinanciero[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [resumen, setResumen] = useState<ResumenFinanciero | null>(null);
+  const [datosGrafico, setDatosGrafico] = useState<DatoGrafico[]>([]);
+  const [loadingResumen, setLoadingResumen] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
+    setLoadingResumen(true);
     setError(null);
 
-    const cargar = async () => {
-      try {
-        const meses = Array.from({ length: 12 }, (_, i) => i + 1);
-        const resultados = await Promise.all(
-          meses.map(m => fetchResumen(empresa.id, ejercicio, m)),
-        );
-        if (!cancelled) setMensual(resultados);
-      } catch (err) {
+    fetchResumen(empresa.id, ejercicio, mes)
+      .then(r => { if (!cancelled) setResumen(r); })
+      .catch(err => {
         if (!cancelled) {
           setError(err instanceof Error ? err.message : 'Error desconocido');
         }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    };
+      })
+      .finally(() => { if (!cancelled) setLoadingResumen(false); });
 
-    cargar();
+    return () => { cancelled = true; };
+  }, [empresa.id, ejercicio, mes]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const meses = Array.from({ length: 12 }, (_, i) => i + 1);
+
+    Promise.all(meses.map(m => fetchResumen(empresa.id, ejercicio, m)))
+      .then(resultados => {
+        if (cancelled) return;
+        setDatosGrafico(resultados.map(r => ({
+          mes: r.mes,
+          ingresos: r.total_ingresos,
+          gastos: r.total_gastos,
+        })));
+      })
+      .catch(() => { /* el error del resumen principal ya se muestra */ });
+
     return () => { cancelled = true; };
   }, [empresa.id, ejercicio]);
 
@@ -55,20 +72,6 @@ export function EmpresaDetalle({ empresa, onBack }: EmpresaDetalleProps) {
     setEjercicio(ejercicioInput);
     setMes(mesInput);
   }
-
-  const resumenSeleccionado = useMemo(
-    () => mensual.find(r => r.mes === mes) ?? null,
-    [mensual, mes],
-  );
-
-  const datosGrafico = useMemo(
-    () => mensual.map(r => ({
-      mes: r.mes,
-      ingresos: r.total_ingresos,
-      gastos: r.total_gastos,
-    })),
-    [mensual],
-  );
 
   return (
     <div className="space-y-6">
@@ -117,10 +120,10 @@ export function EmpresaDetalle({ empresa, onBack }: EmpresaDetalleProps) {
           </label>
           <button
             type="submit"
-            disabled={!hayCambiosPendientes || loading}
+            disabled={!hayCambiosPendientes || loadingResumen}
             className="rounded bg-blue-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Buscar
+            {loadingResumen ? 'Buscando...' : 'Buscar'}
           </button>
         </form>
       </div>
@@ -137,39 +140,38 @@ export function EmpresaDetalle({ empresa, onBack }: EmpresaDetalleProps) {
         </div>
       )}
 
-      {loading ? (
+      {loadingResumen ? (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {[1, 2, 3].map(i => (
             <div key={i} className="h-24 animate-pulse rounded-lg bg-gray-200" />
           ))}
         </div>
-      ) : resumenSeleccionado ? (
+      ) : resumen ? (
         <>
-          {resumenSeleccionado.total_ingresos === 0
-            && resumenSeleccionado.total_gastos === 0 && (
-              <div className="rounded-lg border border-dashed border-gray-300 bg-white p-4 text-sm text-gray-500">
-                Sin movimientos registrados en este periodo.
-              </div>
-            )}
+          {resumen.total_ingresos === 0 && resumen.total_gastos === 0 && (
+            <div className="rounded-lg border border-dashed border-gray-300 bg-white p-4 text-sm text-gray-500">
+              Sin movimientos registrados en este periodo.
+            </div>
+          )}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <KpiCard
               label="Ingresos"
-              valor={resumenSeleccionado.total_ingresos}
+              valor={resumen.total_ingresos}
               color="emerald"
             />
             <KpiCard
               label="Gastos"
-              valor={resumenSeleccionado.total_gastos}
+              valor={resumen.total_gastos}
               color="red"
             />
             <KpiCard
               label="Resultado"
-              valor={resumenSeleccionado.resultado}
-              color={resumenSeleccionado.resultado >= 0 ? 'blue' : 'red'}
+              valor={resumen.resultado}
+              color={resumen.resultado >= 0 ? 'blue' : 'red'}
             />
           </div>
 
-          <ResumenChart datos={datosGrafico} />
+          {datosGrafico.length > 0 && <ResumenChart datos={datosGrafico} />}
         </>
       ) : null}
     </div>

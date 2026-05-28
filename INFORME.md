@@ -143,15 +143,24 @@ generico.
 
 ## REP-07
 
-**Archivo y linea:**
+**Archivo y linea:** backend/src/auth/auth.service.ts:19-25
 
 **Descripcion del problema:**
+El payload del JWT incluye el campo `password` con la contraseña del
+usuario. El payload de un JWT va firmado pero no cifrado — esta en
+base64, asi que cualquiera que vea el token puede decodificarlo y leer
+la password en claro.
 
 **Impacto:**
+Seguridad alto. Si el token se filtra (logs, historial del navegador,
+una cabecera capturada) la contraseña queda expuesta. La password
+nunca deberia salir del backend.
 
 **Correccion aplicada:**
+Eliminado `password` del payload. El token sigue llevando `sub`,
+`email` y `rol`, que es lo que necesita el guard.
 
-**Commit:**
+**Commit:** fix(auth): REP-07 - no incluir password en el payload del JWT
 
 ---
 

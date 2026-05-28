@@ -125,6 +125,12 @@ export function EmpresaDetalle({ empresa, onBack }: EmpresaDetalleProps) {
         </form>
       </div>
 
+      <div className="rounded bg-gray-50 px-3 py-2 text-sm text-gray-600">
+        Mostrando: <span className="font-medium text-gray-900">
+          {MESES_LABEL[mes - 1]} de {ejercicio}
+        </span>
+      </div>
+
       {error && (
         <div className="rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-700">
           No se pudo cargar el resumen: {error}
@@ -139,6 +145,12 @@ export function EmpresaDetalle({ empresa, onBack }: EmpresaDetalleProps) {
         </div>
       ) : resumenSeleccionado ? (
         <>
+          {resumenSeleccionado.total_ingresos === 0
+            && resumenSeleccionado.total_gastos === 0 && (
+              <div className="rounded-lg border border-dashed border-gray-300 bg-white p-4 text-sm text-gray-500">
+                Sin movimientos registrados en este periodo.
+              </div>
+            )}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <KpiCard
               label="Ingresos"
